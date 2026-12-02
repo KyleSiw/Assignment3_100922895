@@ -1,0 +1,25 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base light theme styled after Taco Bell's purple, magenta, and Baja palette. -->
+    <style name="Base.Theme.Assignment_3_Kyle_Siwazalian" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/tb_purple</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/tb_purple_light</item>
+        <item name="colorOnPrimaryContainer">@color/tb_purple_dark</item>
+
+        <item name="colorSecondary">@color/tb_baja_teal</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/tb_baja_teal_light</item>
+        <item name="colorOnSecondaryContainer">@color/tb_text_primary_light</item>
+
+        <item name="colorTertiary">@color/tb_magenta</item>
+        <item name="colorOnTertiary">@color/white</item>
+
+        <item name="android:colorBackground">@color/tb_surface_light</item>
+        <item name="colorSurface">@color/tb_surface_light</item>
+        <item name="colorOnSurface">@color/tb_text_primary_light</item>
+        <item name="colorSurfaceVariant">@color/tb_surface_variant_light</item>
+        <item name="colorOnSurfaceVariant">@color/tb_text_secondary_light</item>
+    </style>
+
+    <style name="Theme.Assignment_3_Kyle_Siwazalian" parent="Base.Theme.Assignment_3_Kyle_Siwazalian" />
+</resources>

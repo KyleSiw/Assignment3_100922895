@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Taco Bell Brand Palette -->
+    <color name="tb_purple">#702082</color>
+    <color name="tb_purple_dark">#4A1259</color>
+    <color name="tb_purple_light">#F2E5F6</color>
+    <color name="tb_purple_soft">#B784C7</color>
+
+    <!-- Baja & Neon Accents -->
+    <color name="tb_magenta">#E4007C</color>
+    <color name="tb_magenta_light">#FCE4F1</color>
+    <color name="tb_baja_teal">#00A896</color>
+    <color name="tb_baja_teal_light">#E0F5F2</color>
+    <color name="tb_nacho_gold">#FFB300</color>
+
+    <!-- Neutrals & Surfaces -->
+    <color name="tb_surface_light">#FAF7FC</color>
+    <color name="tb_surface_variant_light">#EFE8F4</color>
+    <color name="tb_surface_dark">#16111B</color>
+    <color name="tb_surface_variant_dark">#271E30</color>
+    <color name="tb_text_primary_light">#1F1627</color>
+    <color name="tb_text_secondary_light">#61556B</color>
+    <color name="tb_text_primary_dark">#F5EFF9</color>
+    <color name="tb_text_secondary_dark">#C8BAD4</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

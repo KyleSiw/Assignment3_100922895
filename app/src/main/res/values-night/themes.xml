@@ -1,0 +1,23 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dark theme styled after Taco Bell's late-night purple and neon accents. -->
+    <style name="Base.Theme.Assignment_3_Kyle_Siwazalian" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/tb_purple_soft</item>
+        <item name="colorOnPrimary">@color/tb_purple_dark</item>
+        <item name="colorPrimaryContainer">@color/tb_purple</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+
+        <item name="colorSecondary">@color/tb_baja_teal</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorSecondaryContainer">@color/tb_purple_dark</item>
+        <item name="colorOnSecondaryContainer">@color/tb_baja_teal_light</item>
+
+        <item name="colorTertiary">@color/tb_magenta</item>
+        <item name="colorOnTertiary">@color/white</item>
+
+        <item name="android:colorBackground">@color/tb_surface_dark</item>
+        <item name="colorSurface">@color/tb_surface_dark</item>
+        <item name="colorOnSurface">@color/tb_text_primary_dark</item>
+        <item name="colorSurfaceVariant">@color/tb_surface_variant_dark</item>
+        <item name="colorOnSurfaceVariant">@color/tb_text_secondary_dark</item>
+    </style>
+</resources>

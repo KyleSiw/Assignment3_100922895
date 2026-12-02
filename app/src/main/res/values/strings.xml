@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Taco Bell Planner</string>
+    <string name="brand_tagline">Live Más • Daily Cravings &amp; Budget Planner</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_planner">Planner</string>
+    <string name="nav_history">Saved Plans</string>
+    <string name="nav_menu">Menu</string>
+
+    <!-- Header & Content Descriptions -->
+    <string name="cd_brand_logo">Taco Bell Planner Logo</string>
+
+    <!-- Placeholder Screen Copy (Commit 1 Shell) -->
+    <string name="planner_title">Daily Order Planner</string>
+    <string name="planner_subtitle">Set your daily budget, pick a date, and build your Taco Bell run without going over.</string>
+    <string name="planner_placeholder_note">Daily budget input, date picker, and item selection will be enabled in the next milestones.</string>
+
+    <string name="history_title">Saved Order Plans</string>
+    <string name="history_subtitle">Search for an order plan by date or browse your Taco Bell order history newest first.</string>
+    <string name="history_placeholder_note">Date lookup and descending order history will be enabled once the database layer is connected.</string>
+
+    <string name="menu_title">Taco Bell Menu</string>
+    <string name="menu_subtitle">Browse 20+ classic cravings, customize items, and manage menu prices.</string>
+    <string name="menu_placeholder_note">The seeded 20+ item database and menu editor will be added in upcoming commits.</string>
+</resources>
