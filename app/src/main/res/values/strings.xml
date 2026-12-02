@@ -10,16 +10,21 @@
     <!-- Header & Content Descriptions -->
     <string name="cd_brand_logo">Taco Bell Planner Logo</string>
 
-    <!-- Placeholder Screen Copy (Commit 1 Shell) -->
+    <!-- Placeholder Screen Copy -->
     <string name="planner_title">Daily Order Planner</string>
     <string name="planner_subtitle">Set your daily budget, pick a date, and build your Taco Bell run without going over.</string>
     <string name="planner_placeholder_note">Daily budget input, date picker, and item selection will be enabled in the next milestones.</string>
 
     <string name="history_title">Saved Order Plans</string>
     <string name="history_subtitle">Search for an order plan by date or browse your Taco Bell order history newest first.</string>
-    <string name="history_placeholder_note">Date lookup and descending order history will be enabled once the database layer is connected.</string>
+    <string name="history_placeholder_note">Date lookup and descending order history will be enabled once order plans are saved.</string>
 
+    <!-- Menu Screen -->
     <string name="menu_title">Taco Bell Menu</string>
-    <string name="menu_subtitle">Browse 20+ classic cravings, customize items, and manage menu prices.</string>
-    <string name="menu_placeholder_note">The seeded 20+ item database and menu editor will be added in upcoming commits.</string>
+    <string name="menu_subtitle">Seeded classics &amp; prices loaded from local database</string>
+    <string name="menu_empty_state">No menu items found in the database yet.</string>
+    <plurals name="menu_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
 </resources>
