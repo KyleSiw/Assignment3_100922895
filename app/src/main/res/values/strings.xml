@@ -32,10 +32,21 @@
     <string name="cd_increase_quantity">Increase quantity</string>
     <string name="cd_decrease_quantity">Decrease quantity</string>
 
-    <!-- Saved Plans Placeholder -->
+    <!-- Saved Plans & Date Query -->
     <string name="history_title">Saved Order Plans</string>
-    <string name="history_subtitle">Search for an order plan by date or browse your Taco Bell order history newest first.</string>
-    <string name="history_placeholder_note">Date lookup and descending order history will be enabled in the next commit.</string>
+    <string name="history_subtitle_all">Showing all order plans (newest first)</string>
+    <string name="history_subtitle_filtered">Filtered for %1$s</string>
+    <string name="history_query_date_button">Query Date</string>
+    <string name="history_clear_filter_button">Show All</string>
+    <string name="history_date_picker_title">Query Order Plan by Date</string>
+    <string name="history_empty_all">No order plans saved yet. Build your first Taco Bell order in the Planner tab!</string>
+    <string name="history_empty_for_date">No order plan found for %1$s.</string>
+    <string name="history_budget_summary">Total %1$s / Target %2$s</string>
+    <string name="history_item_line_format">%1$dx %2$s • %3$s</string>
+    <plurals name="history_plan_count">
+        <item quantity="one">%d plan</item>
+        <item quantity="other">%d plans</item>
+    </plurals>
 
     <!-- Menu Screen -->
     <string name="menu_title">Taco Bell Menu</string>
