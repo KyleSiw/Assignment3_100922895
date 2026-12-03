@@ -10,14 +10,32 @@
     <!-- Header & Content Descriptions -->
     <string name="cd_brand_logo">Taco Bell Planner Logo</string>
 
-    <!-- Placeholder Screen Copy -->
+    <!-- Daily Order Planner -->
     <string name="planner_title">Daily Order Planner</string>
-    <string name="planner_subtitle">Set your daily budget, pick a date, and build your Taco Bell run without going over.</string>
-    <string name="planner_placeholder_note">Daily budget input, date picker, and item selection will be enabled in the next milestones.</string>
+    <string name="planner_budget_hint">Daily Target ($)</string>
+    <string name="planner_default_budget">15.00</string>
+    <string name="planner_date_label">Order Date</string>
+    <string name="planner_date_picker_title">Select Order Date</string>
+    <string name="planner_total_format">Selected: %1$s / %2$s</string>
+    <string name="planner_remaining_format">Remaining: %1$s</string>
+    <string name="planner_over_budget_format">Over budget by %1$s — lower items or raise budget</string>
+    <string name="planner_save_button">Save Order Plan</string>
+    <string name="planner_clear_selection">Clear</string>
+    <string name="planner_empty_menu">Menu items are loading…</string>
+    <string name="planner_error_invalid_budget">Enter a daily target cost greater than $0.00 first.</string>
+    <string name="planner_error_no_items">Select at least one food item to save your order plan.</string>
+    <string name="planner_error_over_budget">Total cost cannot exceed your daily target budget.</string>
+    <string name="planner_error_item_exceeds_budget">Cannot add %1$s (%2$s): remaining budget is %3$s.</string>
+    <string name="planner_saved_message">Saved order plan for %1$s (%2$s).</string>
+    <string name="symbol_minus">−</string>
+    <string name="symbol_plus">+</string>
+    <string name="cd_increase_quantity">Increase quantity</string>
+    <string name="cd_decrease_quantity">Decrease quantity</string>
 
+    <!-- Saved Plans Placeholder -->
     <string name="history_title">Saved Order Plans</string>
     <string name="history_subtitle">Search for an order plan by date or browse your Taco Bell order history newest first.</string>
-    <string name="history_placeholder_note">Date lookup and descending order history will be enabled once order plans are saved.</string>
+    <string name="history_placeholder_note">Date lookup and descending order history will be enabled in the next commit.</string>
 
     <!-- Menu Screen -->
     <string name="menu_title">Taco Bell Menu</string>

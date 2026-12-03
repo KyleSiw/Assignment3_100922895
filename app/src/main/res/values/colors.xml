@@ -12,6 +12,8 @@
     <color name="tb_baja_teal">#00A896</color>
     <color name="tb_baja_teal_light">#E0F5F2</color>
     <color name="tb_nacho_gold">#FFB300</color>
+    <color name="tb_error_red">#C62828</color>
+    <color name="tb_error_red_light">#FDECEA</color>
 
     <!-- Neutrals & Surfaces -->
     <color name="tb_surface_light">#FAF7FC</color>
