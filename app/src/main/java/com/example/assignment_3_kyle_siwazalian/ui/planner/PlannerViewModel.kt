@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -28,9 +29,10 @@ data class PlannerFoodRow(
 )
 
 /**
- * Immutable UI state rendered by [PlannerFragment].
+ * Immutable UI state rendered by [PlannerFragment], covering both creating and editing order plans.
  */
 data class PlannerUiState(
+    val editingPlanId: Long? = null,
     val selectedDateKey: String = DateUtils.todayDateKey(),
     val targetBudgetCents: Int = DEFAULT_BUDGET_CENTS,
     val totalCostCents: Int = 0,
@@ -39,11 +41,11 @@ data class PlannerUiState(
     val isSaving: Boolean = false,
     val menuRows: List<PlannerFoodRow> = emptyList()
 ) {
+    val isEditing: Boolean
+        get() = editingPlanId != null
+
     val hasSelectedItems: Boolean
         get() = menuRows.any { it.quantity > 0 }
-
-    val canSave: Boolean
-        get() = !isSaving && targetBudgetCents > 0 && hasSelectedItems && !isOverBudget
 
     companion object {
         const val DEFAULT_BUDGET_CENTS = 1500
@@ -51,7 +53,7 @@ data class PlannerUiState(
 }
 
 /**
- * One-off events emitted by [PlannerViewModel] for Snackbars and feedback.
+ * One-off events emitted by [PlannerViewModel] for Snackbars and budget input synchronization.
  */
 sealed interface PlannerEvent {
     data class BudgetExceeded(
@@ -63,19 +65,20 @@ sealed interface PlannerEvent {
     data object InvalidBudget : PlannerEvent
     data object NoItemsSelected : PlannerEvent
     data object OverBudgetOnSave : PlannerEvent
-    data class PlanSaved(
-        val dateKey: String,
-        val totalCostCents: Int
-    ) : PlannerEvent
+    data class PlanLoadedForEdit(val targetBudgetCents: Int) : PlannerEvent
+    data class PlanSaved(val dateKey: String, val totalCostCents: Int) : PlannerEvent
+    data class PlanUpdated(val dateKey: String, val totalCostCents: Int) : PlannerEvent
 }
 
 /**
- * Manages daily target budget, selected date, item quantities, budget enforcement, and saving order plans.
+ * Manages daily target budget, selected date, item quantities, budget enforcement,
+ * and creating or updating saved order plans in Room.
  */
 class PlannerViewModel(
     private val repository: TacoBellRepository
 ) : ViewModel() {
 
+    private val editingPlanId = MutableStateFlow<Long?>(null)
     private val selectedDateKey = MutableStateFlow(DateUtils.todayDateKey())
     private val targetBudgetCents = MutableStateFlow(PlannerUiState.DEFAULT_BUDGET_CENTS)
     private val selectedQuantities = MutableStateFlow<Map<Long, Int>>(emptyMap())
@@ -86,11 +89,21 @@ class PlannerViewModel(
 
     val uiState: StateFlow<PlannerUiState> = combine(
         repository.observeAllFoodItems(),
+        editingPlanId,
         selectedDateKey,
         targetBudgetCents,
         selectedQuantities,
         isSaving
-    ) { menuItems, dateKey, budgetCents, quantities, saving ->
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val menuItems = values[0] as List<FoodItemEntity>
+        val activeEditId = values[1] as Long?
+        val dateKey = values[2] as String
+        val budgetCents = values[3] as Int
+        @Suppress("UNCHECKED_CAST")
+        val quantities = values[4] as Map<Long, Int>
+        val saving = values[5] as Boolean
+
         val totalCost = menuItems.sumOf { item ->
             val qty = quantities[item.id] ?: 0
             item.costCents * qty
@@ -106,6 +119,7 @@ class PlannerViewModel(
             )
         }
         PlannerUiState(
+            editingPlanId = activeEditId,
             selectedDateKey = dateKey,
             targetBudgetCents = budgetCents,
             totalCostCents = totalCost,
@@ -124,6 +138,45 @@ class PlannerViewModel(
         viewModelScope.launch {
             repository.ensureMenuSeeded()
         }
+    }
+
+    /**
+     * Loads a previously saved order plan into the planner for editing.
+     */
+    fun loadOrderPlanForEditing(planId: Long) {
+        viewModelScope.launch {
+            val planWithItems = repository.getOrderPlanById(planId) ?: return@launch
+            val menuItems = repository.observeAllFoodItems().first()
+            val byId = menuItems.associateBy { it.id }
+            val byName = menuItems.associateBy { it.name.lowercase() }
+
+            val restoredQuantities = mutableMapOf<Long, Int>()
+            for (lineItem in planWithItems.items) {
+                val matchedFood = lineItem.foodItemId?.let { byId[it] }
+                    ?: byName[lineItem.itemName.lowercase()]
+                if (matchedFood != null) {
+                    restoredQuantities[matchedFood.id] =
+                        (restoredQuantities[matchedFood.id] ?: 0) + lineItem.quantity
+                }
+            }
+
+            editingPlanId.value = planWithItems.orderPlan.id
+            selectedDateKey.value = planWithItems.orderPlan.dateKey
+            targetBudgetCents.value = planWithItems.orderPlan.targetBudgetCents
+            selectedQuantities.value = restoredQuantities
+            _events.send(PlannerEvent.PlanLoadedForEdit(planWithItems.orderPlan.targetBudgetCents))
+        }
+    }
+
+    /**
+     * Exits edit mode and resets the planner back to a fresh daily order draft.
+     */
+    fun cancelEditing() {
+        editingPlanId.value = null
+        selectedDateKey.value = DateUtils.todayDateKey()
+        targetBudgetCents.value = PlannerUiState.DEFAULT_BUDGET_CENTS
+        selectedQuantities.value = emptyMap()
+        _events.trySend(PlannerEvent.PlanLoadedForEdit(PlannerUiState.DEFAULT_BUDGET_CENTS))
     }
 
     /**
@@ -196,7 +249,7 @@ class PlannerViewModel(
     }
 
     /**
-     * Validates budget constraints and persists the selected order plan and date to Room.
+     * Validates budget constraints and either inserts a new order plan or updates the edited plan.
      */
     fun saveOrderPlan() {
         val state = uiState.value
@@ -216,9 +269,10 @@ class PlannerViewModel(
             return
         }
 
+        val activePlanId = state.editingPlanId
         val planItems = selectedRows.map { row ->
             OrderPlanItemEntity(
-                orderPlanId = 0L,
+                orderPlanId = activePlanId ?: 0L,
                 foodItemId = row.item.id,
                 itemName = row.item.name,
                 unitCostCents = row.item.costCents,
@@ -229,18 +283,35 @@ class PlannerViewModel(
         viewModelScope.launch {
             isSaving.value = true
             try {
-                repository.saveOrderPlan(
-                    dateKey = state.selectedDateKey,
-                    targetBudgetCents = state.targetBudgetCents,
-                    items = planItems
-                )
-                selectedQuantities.value = emptyMap()
-                _events.send(
-                    PlannerEvent.PlanSaved(
+                if (activePlanId == null) {
+                    repository.saveOrderPlan(
                         dateKey = state.selectedDateKey,
-                        totalCostCents = state.totalCostCents
+                        targetBudgetCents = state.targetBudgetCents,
+                        items = planItems
                     )
-                )
+                    selectedQuantities.value = emptyMap()
+                    _events.send(
+                        PlannerEvent.PlanSaved(
+                            dateKey = state.selectedDateKey,
+                            totalCostCents = state.totalCostCents
+                        )
+                    )
+                } else {
+                    repository.updateOrderPlan(
+                        planId = activePlanId,
+                        dateKey = state.selectedDateKey,
+                        targetBudgetCents = state.targetBudgetCents,
+                        items = planItems
+                    )
+                    editingPlanId.value = null
+                    selectedQuantities.value = emptyMap()
+                    _events.send(
+                        PlannerEvent.PlanUpdated(
+                            dateKey = state.selectedDateKey,
+                            totalCostCents = state.totalCostCents
+                        )
+                    )
+                }
             } finally {
                 isSaving.value = false
             }

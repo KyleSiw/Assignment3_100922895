@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.assignment_3_kyle_siwazalian.R
 import com.example.assignment_3_kyle_siwazalian.TacoBellApplication
 import com.example.assignment_3_kyle_siwazalian.databinding.FragmentPlannerBinding
+import com.example.assignment_3_kyle_siwazalian.ui.SharedNavigationViewModel
 import com.example.assignment_3_kyle_siwazalian.util.CurrencyFormatter
 import com.example.assignment_3_kyle_siwazalian.util.DateUtils
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -25,7 +27,7 @@ import kotlin.math.abs
 
 /**
  * Screen for entering a daily target cost, picking a date, selecting Taco Bell menu items
- * within budget, and saving the resulting order plan to Room.
+ * within budget, and creating or updating saved order plans in Room.
  */
 class PlannerFragment : Fragment() {
 
@@ -37,7 +39,10 @@ class PlannerFragment : Fragment() {
         PlannerViewModel.Factory(app.repository)
     }
 
+    private val sharedNavigationViewModel: SharedNavigationViewModel by activityViewModels()
+
     private lateinit var plannerAdapter: PlannerMenuAdapter
+    private var isProgrammaticBudgetUpdate = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -55,6 +60,7 @@ class PlannerFragment : Fragment() {
         setupControls()
         observeUiState()
         observeEvents()
+        observePendingEditRequests()
     }
 
     private fun setupRecyclerView() {
@@ -71,7 +77,9 @@ class PlannerFragment : Fragment() {
 
     private fun setupControls() {
         binding.etTargetBudget.doAfterTextChanged { editable ->
-            viewModel.onBudgetTextChanged(editable?.toString().orEmpty())
+            if (!isProgrammaticBudgetUpdate) {
+                viewModel.onBudgetTextChanged(editable?.toString().orEmpty())
+            }
         }
 
         binding.btnPickDate.setOnClickListener {
@@ -82,8 +90,28 @@ class PlannerFragment : Fragment() {
             viewModel.clearSelection()
         }
 
+        binding.btnCancelEdit.setOnClickListener {
+            viewModel.cancelEditing()
+        }
+
         binding.btnSavePlan.setOnClickListener {
             viewModel.saveOrderPlan()
+        }
+    }
+
+    /**
+     * Listens for edit requests initiated from [com.example.assignment_3_kyle_siwazalian.ui.history.HistoryFragment].
+     */
+    private fun observePendingEditRequests() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sharedNavigationViewModel.pendingEditPlanId.collect { planId ->
+                    if (planId != null) {
+                        viewModel.loadOrderPlanForEditing(planId)
+                        sharedNavigationViewModel.consumePendingEditPlan()
+                    }
+                }
+            }
         }
     }
 
@@ -116,7 +144,16 @@ class PlannerFragment : Fragment() {
     }
 
     private fun renderState(state: PlannerUiState) {
-        binding.btnPickDate.text = DateUtils.formatDisplayDate(state.selectedDateKey)
+        val formattedDate = DateUtils.formatDisplayDate(state.selectedDateKey)
+        binding.btnPickDate.text = formattedDate
+
+        binding.cardEditingBanner.isVisible = state.isEditing
+        if (state.isEditing) {
+            binding.tvEditingBanner.text = getString(R.string.planner_editing_banner, formattedDate)
+            binding.btnSavePlan.setText(R.string.planner_update_button)
+        } else {
+            binding.btnSavePlan.setText(R.string.planner_save_button)
+        }
 
         val totalStr = CurrencyFormatter.formatCents(state.totalCostCents)
         val budgetStr = CurrencyFormatter.formatCents(state.targetBudgetCents)
@@ -167,29 +204,50 @@ class PlannerFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.events.collect { event ->
-                    val message = when (event) {
-                        is PlannerEvent.BudgetExceeded -> getString(
-                            R.string.planner_error_item_exceeds_budget,
-                            event.itemName,
-                            CurrencyFormatter.formatCents(event.itemCostCents),
-                            CurrencyFormatter.formatCents(event.remainingBudgetCents)
+                    when (event) {
+                        is PlannerEvent.PlanLoadedForEdit -> {
+                            isProgrammaticBudgetUpdate = true
+                            binding.etTargetBudget.setText(
+                                CurrencyFormatter.formatPlainDollars(event.targetBudgetCents)
+                            )
+                            isProgrammaticBudgetUpdate = false
+                        }
+                        is PlannerEvent.BudgetExceeded -> showSnackbar(
+                            getString(
+                                R.string.planner_error_item_exceeds_budget,
+                                event.itemName,
+                                CurrencyFormatter.formatCents(event.itemCostCents),
+                                CurrencyFormatter.formatCents(event.remainingBudgetCents)
+                            )
                         )
                         PlannerEvent.InvalidBudget ->
-                            getString(R.string.planner_error_invalid_budget)
+                            showSnackbar(getString(R.string.planner_error_invalid_budget))
                         PlannerEvent.NoItemsSelected ->
-                            getString(R.string.planner_error_no_items)
+                            showSnackbar(getString(R.string.planner_error_no_items))
                         PlannerEvent.OverBudgetOnSave ->
-                            getString(R.string.planner_error_over_budget)
-                        is PlannerEvent.PlanSaved -> getString(
-                            R.string.planner_saved_message,
-                            DateUtils.formatDisplayDate(event.dateKey),
-                            CurrencyFormatter.formatCents(event.totalCostCents)
+                            showSnackbar(getString(R.string.planner_error_over_budget))
+                        is PlannerEvent.PlanSaved -> showSnackbar(
+                            getString(
+                                R.string.planner_saved_message,
+                                DateUtils.formatDisplayDate(event.dateKey),
+                                CurrencyFormatter.formatCents(event.totalCostCents)
+                            )
+                        )
+                        is PlannerEvent.PlanUpdated -> showSnackbar(
+                            getString(
+                                R.string.planner_updated_message,
+                                DateUtils.formatDisplayDate(event.dateKey),
+                                CurrencyFormatter.formatCents(event.totalCostCents)
+                            )
                         )
                     }
-                    Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
                 }
             }
         }
+    }
+
+    private fun showSnackbar(message: String) {
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

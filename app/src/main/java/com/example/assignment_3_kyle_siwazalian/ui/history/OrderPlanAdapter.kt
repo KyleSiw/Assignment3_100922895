@@ -12,10 +12,12 @@ import com.example.assignment_3_kyle_siwazalian.util.CurrencyFormatter
 import com.example.assignment_3_kyle_siwazalian.util.DateUtils
 
 /**
- * RecyclerView adapter displaying saved Taco Bell order plans and their food items.
+ * RecyclerView adapter displaying saved Taco Bell order plans with Edit and Delete actions.
  */
-class OrderPlanAdapter :
-    ListAdapter<OrderPlanWithItems, OrderPlanAdapter.OrderPlanViewHolder>(DiffCallback) {
+class OrderPlanAdapter(
+    private val onEditPlan: (OrderPlanWithItems) -> Unit,
+    private val onDeletePlan: (OrderPlanWithItems) -> Unit
+) : ListAdapter<OrderPlanWithItems, OrderPlanAdapter.OrderPlanViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OrderPlanViewHolder {
         val binding = ItemOrderPlanBinding.inflate(
@@ -23,7 +25,7 @@ class OrderPlanAdapter :
             parent,
             false
         )
-        return OrderPlanViewHolder(binding)
+        return OrderPlanViewHolder(binding, onEditPlan, onDeletePlan)
     }
 
     override fun onBindViewHolder(holder: OrderPlanViewHolder, position: Int) {
@@ -31,7 +33,9 @@ class OrderPlanAdapter :
     }
 
     class OrderPlanViewHolder(
-        private val binding: ItemOrderPlanBinding
+        private val binding: ItemOrderPlanBinding,
+        private val onEditPlan: (OrderPlanWithItems) -> Unit,
+        private val onDeletePlan: (OrderPlanWithItems) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(planWithItems: OrderPlanWithItems) {
@@ -55,6 +59,9 @@ class OrderPlanAdapter :
                 )
             }
             binding.tvPlanItemsBreakdown.text = linesText
+
+            binding.btnEditPlan.setOnClickListener { onEditPlan(planWithItems) }
+            binding.btnDeletePlan.setOnClickListener { onDeletePlan(planWithItems) }
         }
     }
 

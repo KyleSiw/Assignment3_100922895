@@ -10,9 +10,12 @@ import com.example.assignment_3_kyle_siwazalian.databinding.ItemFoodMenuBinding
 import com.example.assignment_3_kyle_siwazalian.util.CurrencyFormatter
 
 /**
- * RecyclerView adapter displaying seeded and user-managed Taco Bell menu items.
+ * RecyclerView adapter displaying Taco Bell menu items with Edit and Delete controls.
  */
-class MenuAdapter : ListAdapter<FoodItemEntity, MenuAdapter.MenuViewHolder>(DiffCallback) {
+class MenuAdapter(
+    private val onEditClick: (FoodItemEntity) -> Unit,
+    private val onDeleteClick: (FoodItemEntity) -> Unit
+) : ListAdapter<FoodItemEntity, MenuAdapter.MenuViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MenuViewHolder {
         val binding = ItemFoodMenuBinding.inflate(
@@ -20,7 +23,7 @@ class MenuAdapter : ListAdapter<FoodItemEntity, MenuAdapter.MenuViewHolder>(Diff
             parent,
             false
         )
-        return MenuViewHolder(binding)
+        return MenuViewHolder(binding, onEditClick, onDeleteClick)
     }
 
     override fun onBindViewHolder(holder: MenuViewHolder, position: Int) {
@@ -28,13 +31,17 @@ class MenuAdapter : ListAdapter<FoodItemEntity, MenuAdapter.MenuViewHolder>(Diff
     }
 
     class MenuViewHolder(
-        private val binding: ItemFoodMenuBinding
+        private val binding: ItemFoodMenuBinding,
+        private val onEditClick: (FoodItemEntity) -> Unit,
+        private val onDeleteClick: (FoodItemEntity) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: FoodItemEntity) {
             binding.tvCategoryBadge.text = item.category
             binding.tvItemName.text = item.name
             binding.tvItemPrice.text = CurrencyFormatter.formatCents(item.costCents)
+            binding.btnEditFood.setOnClickListener { onEditClick(item) }
+            binding.btnDeleteFood.setOnClickListener { onDeleteClick(item) }
         }
     }
 

@@ -4,15 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.assignment_3_kyle_siwazalian.data.TacoBellRepository
+import com.example.assignment_3_kyle_siwazalian.data.local.entity.OrderPlanEntity
 import com.example.assignment_3_kyle_siwazalian.data.local.entity.OrderPlanWithItems
 import com.example.assignment_3_kyle_siwazalian.util.DateUtils
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Immutable UI state for [HistoryFragment], supporting date filtering and descending order history.
@@ -26,14 +30,23 @@ data class HistoryUiState(
 }
 
 /**
+ * One-off events emitted by [HistoryViewModel] after mutating saved order plans.
+ */
+sealed interface HistoryEvent {
+    data class PlanDeleted(val dateKey: String) : HistoryEvent
+}
+
+/**
  * ViewModel providing saved Taco Bell order plans ordered by date descending,
- * as well as single-date lookups via Room.
+ * single-date lookups, and order plan deletion.
  */
 class HistoryViewModel(
     private val repository: TacoBellRepository
 ) : ViewModel() {
 
     private val filterDateKey = MutableStateFlow<String?>(null)
+    private val _events = Channel<HistoryEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val plansFlow = filterDateKey.flatMapLatest { dateKey ->
@@ -70,6 +83,16 @@ class HistoryViewModel(
      */
     fun clearDateFilter() {
         filterDateKey.value = null
+    }
+
+    /**
+     * Deletes the specified saved order plan (and its cascade-linked items) from Room.
+     */
+    fun deleteOrderPlan(plan: OrderPlanEntity) {
+        viewModelScope.launch {
+            repository.deleteOrderPlan(plan)
+            _events.send(HistoryEvent.PlanDeleted(plan.dateKey))
+        }
     }
 
     class Factory(private val repository: TacoBellRepository) : ViewModelProvider.Factory {

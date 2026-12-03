@@ -18,6 +18,13 @@ object CurrencyFormatter {
     }
 
     /**
+     * Formats integer cent amounts into plain decimal input strings (e.g., `"5.49"`).
+     */
+    fun formatPlainDollars(cents: Int): String {
+        return String.format(Locale.US, "%.2f", cents / 100.0)
+    }
+
+    /**
      * Parses a user-entered dollar string (e.g., `"12.50"`) into integer cents,
      * returning `null` if the string is blank, malformed, or negative.
      */

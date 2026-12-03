@@ -20,6 +20,9 @@
     <string name="planner_remaining_format">Remaining: %1$s</string>
     <string name="planner_over_budget_format">Over budget by %1$s — lower items or raise budget</string>
     <string name="planner_save_button">Save Order Plan</string>
+    <string name="planner_update_button">Update Order Plan</string>
+    <string name="planner_editing_banner">Editing order plan for %1$s</string>
+    <string name="planner_cancel_edit">Cancel</string>
     <string name="planner_clear_selection">Clear</string>
     <string name="planner_empty_menu">Menu items are loading…</string>
     <string name="planner_error_invalid_budget">Enter a daily target cost greater than $0.00 first.</string>
@@ -27,6 +30,7 @@
     <string name="planner_error_over_budget">Total cost cannot exceed your daily target budget.</string>
     <string name="planner_error_item_exceeds_budget">Cannot add %1$s (%2$s): remaining budget is %3$s.</string>
     <string name="planner_saved_message">Saved order plan for %1$s (%2$s).</string>
+    <string name="planner_updated_message">Updated order plan for %1$s (%2$s).</string>
     <string name="symbol_minus">−</string>
     <string name="symbol_plus">+</string>
     <string name="cd_increase_quantity">Increase quantity</string>
@@ -43,15 +47,39 @@
     <string name="history_empty_for_date">No order plan found for %1$s.</string>
     <string name="history_budget_summary">Total %1$s / Target %2$s</string>
     <string name="history_item_line_format">%1$dx %2$s • %3$s</string>
+    <string name="history_edit_plan">Edit</string>
+    <string name="history_delete_plan">Delete</string>
+    <string name="history_delete_dialog_title">Delete Order Plan</string>
+    <string name="history_delete_dialog_message">Delete the saved order plan for %1$s (%2$s)?</string>
+    <string name="history_plan_deleted_message">Deleted order plan for %1$s.</string>
     <plurals name="history_plan_count">
         <item quantity="one">%d plan</item>
         <item quantity="other">%d plans</item>
     </plurals>
 
-    <!-- Menu Screen -->
+    <!-- Menu Screen & Food Item CRUD -->
     <string name="menu_title">Taco Bell Menu</string>
-    <string name="menu_subtitle">Seeded classics &amp; prices loaded from local database</string>
-    <string name="menu_empty_state">No menu items found in the database yet.</string>
+    <string name="menu_subtitle">Add, edit, or delete menu items &amp; prices</string>
+    <string name="menu_empty_state">No menu items found. Tap + to add your first item!</string>
+    <string name="menu_add_item_fab">Add Item</string>
+    <string name="cd_edit_food_item">Edit food item</string>
+    <string name="cd_delete_food_item">Delete food item</string>
+    <string name="menu_dialog_add_title">Add Taco Bell Item</string>
+    <string name="menu_dialog_edit_title">Edit Food Item</string>
+    <string name="menu_dialog_name_hint">Food Item Name</string>
+    <string name="menu_dialog_category_hint">Category</string>
+    <string name="menu_dialog_cost_hint">Price ($)</string>
+    <string name="menu_dialog_save">Save</string>
+    <string name="menu_dialog_cancel">Cancel</string>
+    <string name="menu_error_name_required">Enter a food item name.</string>
+    <string name="menu_error_category_required">Choose or enter a category.</string>
+    <string name="menu_error_cost_invalid">Enter a valid price greater than $0.00.</string>
+    <string name="menu_delete_dialog_title">Delete Food Item</string>
+    <string name="menu_delete_dialog_message">Remove %1$s from the Taco Bell menu?</string>
+    <string name="menu_delete_confirm">Delete</string>
+    <string name="menu_item_added_message">Added %1$s to the menu.</string>
+    <string name="menu_item_updated_message">Updated %1$s.</string>
+    <string name="menu_item_deleted_message">Deleted %1$s from the menu.</string>
     <plurals name="menu_item_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>

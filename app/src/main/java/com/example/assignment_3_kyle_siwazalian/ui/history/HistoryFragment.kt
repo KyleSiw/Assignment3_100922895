@@ -11,16 +11,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.assignment_3_kyle_siwazalian.MainActivity
 import com.example.assignment_3_kyle_siwazalian.R
 import com.example.assignment_3_kyle_siwazalian.TacoBellApplication
+import com.example.assignment_3_kyle_siwazalian.data.local.entity.OrderPlanWithItems
 import com.example.assignment_3_kyle_siwazalian.databinding.FragmentHistoryBinding
+import com.example.assignment_3_kyle_siwazalian.util.CurrencyFormatter
 import com.example.assignment_3_kyle_siwazalian.util.DateUtils
 import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Screen for querying saved Taco Bell order plans for a specific date and browsing
- * all saved order plans ordered by date descending.
+ * Screen for querying saved Taco Bell order plans for a specific date, browsing
+ * all saved order plans ordered by date descending, and editing or deleting plans.
  */
 class HistoryFragment : Fragment() {
 
@@ -32,7 +37,7 @@ class HistoryFragment : Fragment() {
         HistoryViewModel.Factory(app.repository)
     }
 
-    private val orderPlanAdapter = OrderPlanAdapter()
+    private lateinit var orderPlanAdapter: OrderPlanAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,6 +50,15 @@ class HistoryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        orderPlanAdapter = OrderPlanAdapter(
+            onEditPlan = { planWithItems ->
+                (activity as? MainActivity)?.openPlanInEditor(planWithItems.orderPlan.id)
+            },
+            onDeletePlan = { planWithItems ->
+                confirmDeletePlan(planWithItems)
+            }
+        )
 
         binding.rvOrderPlans.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -60,6 +74,7 @@ class HistoryFragment : Fragment() {
         }
 
         observeHistoryState()
+        observeHistoryEvents()
     }
 
     /**
@@ -79,6 +94,24 @@ class HistoryFragment : Fragment() {
             viewModel.filterByDateFromPicker(utcMillis)
         }
         picker.show(parentFragmentManager, HISTORY_DATE_PICKER_TAG)
+    }
+
+    /**
+     * Prompts for confirmation before deleting a saved order plan.
+     */
+    private fun confirmDeletePlan(planWithItems: OrderPlanWithItems) {
+        val plan = planWithItems.orderPlan
+        val dateDisplay = DateUtils.formatDisplayDate(plan.dateKey)
+        val totalDisplay = CurrencyFormatter.formatCents(plan.totalCostCents)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.history_delete_dialog_title)
+            .setMessage(getString(R.string.history_delete_dialog_message, dateDisplay, totalDisplay))
+            .setNegativeButton(R.string.menu_dialog_cancel, null)
+            .setPositiveButton(R.string.menu_delete_confirm) { _, _ ->
+                viewModel.deleteOrderPlan(plan)
+            }
+            .show()
     }
 
     private fun observeHistoryState() {
@@ -108,6 +141,24 @@ class HistoryFragment : Fragment() {
 
                     binding.tvHistoryEmptyState.isVisible = state.plans.isEmpty()
                     binding.rvOrderPlans.isVisible = state.plans.isNotEmpty()
+                }
+            }
+        }
+    }
+
+    private fun observeHistoryEvents() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is HistoryEvent.PlanDeleted -> {
+                            val message = getString(
+                                R.string.history_plan_deleted_message,
+                                DateUtils.formatDisplayDate(event.dateKey)
+                            )
+                            Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+                        }
+                    }
                 }
             }
         }
